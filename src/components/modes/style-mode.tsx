@@ -16,7 +16,7 @@ export function StyleMode() {
   const [manualScript, setManualScript] = useState("");
   const { generate, isLoading, output, error } = useStreaming();
 
-  const scriptToStyle = state.script?.fullScript || manualScript;
+  const scriptToStyle = state.scriptData?.fullScript || manualScript;
 
   const handleGenerate = async () => {
     await generate("style", { kolReference, script: scriptToStyle });
@@ -27,12 +27,7 @@ export function StyleMode() {
       kolReference,
       originalScript: scriptToStyle,
       styledScript: output,
-      styleNotes: {
-        toneOfVoice: "",
-        pacing: "",
-        visualStyle: "",
-        catchphrases: [],
-      },
+      styleNotes: "",
     });
   };
 
@@ -50,7 +45,7 @@ export function StyleMode() {
         onChange={(e) => setKolReference(e.target.value)}
       />
 
-      {!state.script && (
+      {!state.scriptData && (
         <Textarea
           label="Nhập kịch bản cần chuyển đổi"
           placeholder="Dán kịch bản gốc vào đây..."
@@ -60,10 +55,10 @@ export function StyleMode() {
         />
       )}
 
-      {state.script && (
+      {state.scriptData && (
         <Card title="Kịch bản từ bước trước">
           <p className="line-clamp-4 text-sm text-gray-600">
-            {state.script.fullScript}
+            {state.scriptData.fullScript}
           </p>
         </Card>
       )}

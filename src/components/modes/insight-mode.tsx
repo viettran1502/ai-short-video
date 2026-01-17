@@ -29,23 +29,27 @@ export function InsightMode({ onComplete }: InsightModeProps) {
     try {
       const parsed = JSON.parse(output);
       setInsight({
-        product,
-        audience,
+        summary: parsed.summary || output,
+        positioning: parsed.positioning || product,
+        audience: audience,
         painPoints: parsed.painPoints || [],
         desires: parsed.desires || [],
-        fears: parsed.fears || [],
-        aspirations: parsed.aspirations || [],
-        summary: parsed.summary || output,
+        marketInsights: parsed.marketInsights || [],
+        competitorMistakes: parsed.competitorMistakes || [],
+        strategy: parsed.strategy || "",
+        userConfirmed: false,
       });
     } catch {
       setInsight({
-        product,
-        audience,
+        summary: output,
+        positioning: product,
+        audience: audience,
         painPoints: [],
         desires: [],
-        fears: [],
-        aspirations: [],
-        summary: output,
+        marketInsights: [],
+        competitorMistakes: [],
+        strategy: "",
+        userConfirmed: false,
       });
     }
     onComplete?.();

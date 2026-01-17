@@ -13,10 +13,10 @@ Web app giúp người kinh doanh nhỏ tại Việt Nam tạo kịch bản vide
 
 ### 5 AI Modes
 
-1. **Insight** - Phân tích insight khách hàng (pain points, desires, fears, aspirations)
-2. **Matrix** - Tạo 20 tiêu đề theo 4 nhóm tâm lý
-3. **Script** - Viết kịch bản với cấu trúc HOOK→PROBLEM→SOLUTION→PROOF→CTA
-4. **Director** - Hướng dẫn quay với storyboard chi tiết
+1. **Insight** - Phân tích insight khách hàng (nỗi đau, khao khát, nỗi sợ, trigger)
+2. **Matrix** - Tạo 20 tiêu đề theo 3 nhóm phễu (Lưu lượng/Chuyển đổi/Nhân hiệu)
+3. **Script** - Viết kịch bản bảng 3 cột + phân tích hiệu quả
+4. **Director** - Hướng dẫn quay với storyboard 3 cột
 5. **Style** - Chuyển đổi phong cách theo KOL
 
 ### Workflow

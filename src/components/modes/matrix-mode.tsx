@@ -19,7 +19,7 @@ export function MatrixMode({ onComplete }: MatrixModeProps) {
   const [selectedTitles, setSelectedTitles] = useState<string[]>([]);
   const { generate, isLoading, output, error } = useStreaming();
 
-  const insightContext = state.insight?.summary || manualInsight;
+  const insightContext = state.insightData?.summary || manualInsight;
 
   const handleGenerate = async () => {
     await generate("matrix", { insight: insightContext });
@@ -27,9 +27,12 @@ export function MatrixMode({ onComplete }: MatrixModeProps) {
 
   const handlePassToScript = () => {
     setMatrix({
-      insightSummary: insightContext,
-      titles: { fear: [], desire: [], pain: [], aspiration: [] },
-      selectedTitles,
+      trafficIdeas: [],
+      conversionIdeas: [],
+      brandingIdeas: [],
+      selectedIdea: selectedTitles.length > 0 ? 1 : null,
+      selectedIdeaTitle: selectedTitles.length > 0 ? selectedTitles[0] : null,
+      selectedIdeaCategory: selectedTitles.length > 0 ? "traffic" : null,
     });
     onComplete?.();
   };
@@ -54,7 +57,7 @@ export function MatrixMode({ onComplete }: MatrixModeProps) {
       title="Ma trận 20 Tiêu đề"
       description="Tạo 20 tiêu đề viral theo 4 nhóm tâm lý"
     >
-      {!state.insight && (
+      {!state.insightData && (
         <Textarea
           label="Nhập insight thủ công (hoặc quay lại bước Insight)"
           placeholder="Mô tả insight khách hàng của bạn..."
@@ -64,9 +67,9 @@ export function MatrixMode({ onComplete }: MatrixModeProps) {
         />
       )}
 
-      {state.insight && (
+      {state.insightData && (
         <Card title="Insight từ bước trước">
-          <p className="text-sm text-gray-600">{state.insight.summary}</p>
+          <p className="text-sm text-gray-600">{state.insightData.summary}</p>
         </Card>
       )}
 

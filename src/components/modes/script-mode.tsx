@@ -8,8 +8,9 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { ModeContainer } from "./mode-container";
 import { useStreaming } from "@/hooks/use-streaming";
 import { useWorkflow } from "@/contexts/workflow-context";
+import { STORYTELLING_FORMULAS, type FormulaType } from "@/lib/prompts";
 
-type ConversationStep = "ask_duration" | "generating" | "complete";
+type ConversationStep = "ask_formula" | "ask_duration" | "generating" | "complete";
 
 interface ScriptModeProps {
   onComplete?: () => void;
@@ -17,17 +18,32 @@ interface ScriptModeProps {
 
 const DURATION_OPTIONS = [15, 30, 45, 60, 90];
 
+// Mô tả ngắn cho mỗi công thức
+const FORMULA_DESCRIPTIONS: Record<FormulaType, { icon: string; short: string }> = {
+  PSR: { icon: "🎯", short: "Vấn đề → Giải pháp → Kết quả" },
+  BBA: { icon: "🔄", short: "Trước → Cầu nối → Sau" },
+  MTP: { icon: "💡", short: "Sai lầm → Sự thật → Bằng chứng" },
+  MCD: { icon: "📖", short: "Mở đầu → Câu chuyện → Đề nghị" },
+  LISTICLE: { icon: "📝", short: "Liệt kê 3 điểm/bước/bí quyết" },
+};
+
 export function ScriptMode({ onComplete }: ScriptModeProps) {
   const { state, setScript } = useWorkflow();
   const [manualTitle, setManualTitle] = useState("");
   const [duration, setDuration] = useState<number | null>(null);
   const [customDuration, setCustomDuration] = useState("");
+  const [formula, setFormula] = useState<FormulaType>("PSR");
   const [conversationStep, setConversationStep] =
-    useState<ConversationStep>("ask_duration");
+    useState<ConversationStep>("ask_formula");
   const { generate, isLoading, output, error } = useStreaming();
 
-  const titleToUse = state.matrix?.selectedTitles[0] || manualTitle;
-  const insightContext = state.insight?.summary || "";
+  const titleToUse = state.matrixData?.selectedIdeaTitle || manualTitle;
+  const insightContext = state.insightData?.summary || "";
+
+  const handleFormulaSelect = (selectedFormula: FormulaType) => {
+    setFormula(selectedFormula);
+    setConversationStep("ask_duration");
+  };
 
   const handleDurationSelect = async (seconds: number) => {
     setDuration(seconds);
@@ -36,6 +52,7 @@ export function ScriptMode({ onComplete }: ScriptModeProps) {
       title: titleToUse,
       insight: insightContext,
       duration: seconds,
+      formula: formula,
     });
     setConversationStep("complete");
   };
@@ -51,12 +68,11 @@ export function ScriptMode({ onComplete }: ScriptModeProps) {
     setScript({
       title: titleToUse,
       duration: duration || 30,
-      hook: "",
-      problem: "",
-      solution: "",
-      proof: "",
-      cta: "",
+      formula: formula,
+      category: "traffic",
+      scenes: [],
       fullScript: output,
+      analysis: "",
     });
     onComplete?.();
   };
@@ -66,10 +82,10 @@ export function ScriptMode({ onComplete }: ScriptModeProps) {
   return (
     <ModeContainer
       title="Viết Kịch bản"
-      description="Kịch bản theo cấu trúc HOOK → PROBLEM → SOLUTION → PROOF → CTA"
+      description="Kịch bản video ngắn với bảng 3 cột + phân tích hiệu quả"
     >
       {/* Input section */}
-      {!state.matrix && (
+      {!state.matrixData?.selectedIdea && (
         <Textarea
           label="Nhập tiêu đề thủ công"
           placeholder="Tiêu đề video của bạn..."
@@ -79,10 +95,10 @@ export function ScriptMode({ onComplete }: ScriptModeProps) {
         />
       )}
 
-      {state.matrix && state.matrix.selectedTitles.length > 0 && (
+      {state.matrixData?.selectedIdea && (
         <Card title="Tiêu đề đã chọn">
           <p className="text-sm text-gray-700">
-            {state.matrix.selectedTitles.join(", ")}
+            #{state.matrixData.selectedIdea}: {state.matrixData.selectedIdeaTitle}
           </p>
         </Card>
       )}
@@ -132,18 +148,53 @@ export function ScriptMode({ onComplete }: ScriptModeProps) {
         </Card>
       )}
 
-      {!canStart && conversationStep === "ask_duration" && (
+      {!canStart && (conversationStep === "ask_formula" || conversationStep === "ask_duration") && (
         <p className="text-sm text-gray-500">
           Nhập tiêu đề hoặc quay lại bước Ma trận để chọn tiêu đề.
         </p>
       )}
 
+      {/* Bước 1: Chọn công thức storytelling */}
+      {conversationStep === "ask_formula" && canStart && (
+        <Card title="Chọn công thức storytelling">
+          <p className="mb-4 text-sm text-gray-600">
+            Mỗi công thức phù hợp với loại nội dung khác nhau
+          </p>
+          <div className="grid gap-2">
+            {(Object.keys(STORYTELLING_FORMULAS) as FormulaType[]).map((key) => (
+              <button
+                key={key}
+                onClick={() => handleFormulaSelect(key)}
+                className={`flex items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:border-blue-500 hover:bg-blue-50 ${
+                  formula === key ? "border-blue-500 bg-blue-50" : "border-gray-200"
+                }`}
+              >
+                <span className="text-2xl">{FORMULA_DESCRIPTIONS[key].icon}</span>
+                <div>
+                  <div className="font-medium text-gray-900">{key}</div>
+                  <div className="text-sm text-gray-500">
+                    {FORMULA_DESCRIPTIONS[key].short}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+
       {/* Loading state */}
       {isLoading && (
-        <div className="flex items-center gap-2 text-sm text-gray-600">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
-          Đang viết kịch bản {duration}s...
-        </div>
+        <Card title="🧠 ĐANG XỬ LÝ...">
+          <div className="space-y-2 font-mono text-sm text-gray-600">
+            <div>├── Công thức: {formula}</div>
+            <div>├── Thời lượng: {duration}s</div>
+            <div>└── Đang tạo bảng kịch bản...</div>
+          </div>
+          <div className="mt-3 flex items-center gap-2">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-blue-600" />
+            <span className="text-sm text-gray-500">Xin chờ...</span>
+          </div>
+        </Card>
       )}
 
       {error && (
@@ -155,9 +206,17 @@ export function ScriptMode({ onComplete }: ScriptModeProps) {
       {/* Output */}
       {output && !isLoading && (
         <Card
-          title={`Kịch bản ${duration}s`}
+          title={`Kịch bản ${duration}s | ${formula}`}
           actions={<CopyButton text={output} />}
         >
+          <div className="mb-3 flex gap-2">
+            <span className="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-700">
+              {FORMULA_DESCRIPTIONS[formula].icon} {formula}
+            </span>
+            <span className="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-600">
+              {duration}s
+            </span>
+          </div>
           <pre className="whitespace-pre-wrap text-sm text-gray-700">
             {output}
           </pre>

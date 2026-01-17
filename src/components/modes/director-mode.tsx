@@ -14,7 +14,7 @@ export function DirectorMode() {
   const [manualScript, setManualScript] = useState("");
   const { generate, isLoading, output, error } = useStreaming();
 
-  const scriptToUse = state.script?.fullScript || manualScript;
+  const scriptToUse = state.scriptData?.fullScript || manualScript;
 
   const handleGenerate = async () => {
     await generate("director", { script: scriptToUse });
@@ -22,9 +22,10 @@ export function DirectorMode() {
 
   const handleSave = () => {
     setDirector({
-      scenes: [],
-      equipmentNeeded: [],
+      storyboard: output,
+      equipment: [],
       tips: [],
+      scenes: [],
     });
   };
 
@@ -35,7 +36,7 @@ export function DirectorMode() {
       title="Hướng dẫn Quay"
       description="Storyboard chi tiết với góc quay, ánh sáng, B-roll"
     >
-      {!state.script && (
+      {!state.scriptData && (
         <Textarea
           label="Nhập kịch bản thủ công"
           placeholder="Dán kịch bản video của bạn vào đây..."
@@ -45,10 +46,10 @@ export function DirectorMode() {
         />
       )}
 
-      {state.script && (
+      {state.scriptData && (
         <Card title="Kịch bản từ bước trước">
           <p className="line-clamp-4 text-sm text-gray-600">
-            {state.script.fullScript}
+            {state.scriptData.fullScript}
           </p>
         </Card>
       )}
